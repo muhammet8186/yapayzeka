@@ -1,40 +1,27 @@
-# CARLOS AI — WebView ilk sürüm
+# CARLOS AI — Gemini edition
 
-Türkçe sohbet arayüzü, tarayıcı tabanlı ses tanıma ve cihazın Türkçe metin-ses motoru ile çalışan ilk web sürümü.
+Turkish voice/chat assistant UI with a server-side Google Gemini API connection.
 
-## Gereksinimler
-- Node.js 20 veya üzeri
-- OpenAI API anahtarı (gerçek yapay zekâ yanıtları için)
-- Android WebView için mikrofon izni ve HTTPS adresi (ses tanıma desteği WebView/cihaz sürümüne bağlıdır)
+## Local setup
 
-## Bilgisayarda çalıştırma
-1. Bu klasörde terminal açın.
-2. `npm install`
-3. `.env.example` dosyasını `.env` olarak kopyalayın.
-4. `.env` içindeki `OPENAI_API_KEY` alanına kendi API anahtarınızı yazın.
-5. `npm start`
-6. Tarayıcıda `http://localhost:3000` adresini açın.
+1. Install Node.js 20 or newer.
+2. Run `npm install`.
+3. Copy `.env.example` to `.env` and set `GEMINI_API_KEY` to a key created in Google AI Studio.
+4. Run `npm start`.
+5. Open `http://localhost:3000`.
 
-API anahtarını kesinlikle `public` klasörüne veya istemci JavaScript dosyalarına koymayın.
+## Render deployment
 
-## Render üzerinde yayınlama
-1. Projeyi GitHub deposuna yükleyin.
-2. Render'da **New > Web Service** ile depoyu bağlayın.
-3. Build Command: `npm install`
-4. Start Command: `npm start`
-5. Environment bölümünde `OPENAI_API_KEY` değerini ekleyin. `OPENAI_MODEL` varsayılanı `gpt-6.3-astra` olarak ayarlanmıştır; hesabınızda erişilebilen bir modelle değiştirebilirsiniz.
-6. Deploy edin ve verilen HTTPS adresini açın.
+This project is deployed as a Node Web Service. The repository root contains `package.json` and `server.js`, so leave **Root Directory** blank.
 
-`render.yaml` dosyası başlangıç ayarlarını içerir. Gizli anahtarı GitHub'a commit etmeyin.
+- Build command: `npm install`
+- Start command: `npm start`
+- Environment variables:
+  - `GEMINI_API_KEY`: your secret Google AI Studio API key
+  - `GEMINI_MODEL`: optional; defaults to `gemini-3.5-flash-lite`
 
-## Android WebView notları
-- WebView içinde mikrofon için Android uygulamasında `RECORD_AUDIO` izni ve WebChromeClient üzerinden `onPermissionRequest` yönetimi gerekir.
-- Ses tanıma WebView sürümüne, Google uygulamalarına ve cihazın konuşma servislerine bağlıdır. Desteklenmezse yazılı sohbet kullanılabilir.
-- Erkek ses seçimi cihazdaki Türkçe TTS seslerine bağlıdır. Uygulama pitch değerini biraz düşürür; her cihazda gerçek erkek sesi garantisi vermez.
-- Bu paket web uygulamasıdır; henüz imzalanmış APK veya Android Studio sarmalayıcı projesi değildir.
+After deployment, visit `/api/status`. It should return `ok: true`, `provider: "Google Gemini"`, and `aiConfigured: true`.
 
-## Dosyalar
-- `server.js`: API anahtarını sunucuda tutan Express sunucusu ve OpenAI Responses API bağlantısı.
-- `public/index.html`: Arayüz.
-- `public/style.css`: Mobil tasarım ve animasyonlar.
-- `public/app.js`: Sohbet, mikrofon ve sesli yanıt işlevleri.
+Never put the API key in `public/app.js`, `public/index.html`, or a public GitHub commit.
+
+The Gemini API free tier has model-specific quotas and availability. Check the AI Studio usage and rate limits pages for the project connected to your key.
