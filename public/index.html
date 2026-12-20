@@ -35,8 +35,18 @@
       <div class="controls">
         <button id="micBtn" class="mic-btn" type="button"><span>🎙</span> Konuş</button>
         <button id="voiceBtn" class="voice-btn" type="button"><span>🔊</span> Ses açık</button>
+        <button id="voiceSettingsBtn" class="clear-btn" type="button" aria-label="Ses ayarları">⚙</button>
         <button id="clearBtn" class="clear-btn" type="button" aria-label="Sohbeti temizle">↺</button>
       </div>
+      <section class="voice-settings" id="voiceSettings" hidden>
+        <div class="settings-title">CARLOS SES STÜDYOSU <span>◆ SİNEMATİK</span></div>
+        <label for="voiceSelect">Türkçe ses</label>
+        <select id="voiceSelect"><option value="">En uygun Türkçe ses otomatik seçilsin</option></select>
+        <div class="setting-row"><label for="rateRange">Konuşma hızı <output id="rateValue">0.90×</output></label><input id="rateRange" type="range" min="0.75" max="1.15" step="0.05" value="0.90"></div>
+        <div class="setting-row"><label for="pitchRange">Ses kalınlığı <output id="pitchValue">0.72</output></label><input id="pitchRange" type="range" min="0.55" max="1.15" step="0.05" value="0.72"></div>
+        <button id="testVoiceBtn" type="button" class="test-voice">▶ Sesi dene</button>
+        <p class="settings-note">Ses seçenekleri telefonunun veya tarayıcının sunduğu Türkçe seslere bağlıdır.</p>
+      </section>
       <p class="hint" id="hint">Sesli komut için mikrofon izni vermen gerekebilir.</p>
     </section>
     <footer>CARLOS AI <span>•</span> İlk sürüm 1.0</footer>

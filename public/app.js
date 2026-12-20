@@ -6,10 +6,17 @@ const voiceBtn = $('voiceBtn');
 const statusText = $('statusText');
 const orbWrap = $('orbWrap');
 const bars = $('soundBars');
+const voiceSettings = $('voiceSettings');
+const voiceSelect = $('voiceSelect');
+const rateRange = $('rateRange');
+const pitchRange = $('pitchRange');
 let voiceEnabled = true;
 let recognition = null;
 let isListening = false;
 let voices = [];
+let selectedVoiceURI = localStorage.getItem('carlosVoiceURI') || '';
+let speechRate = Number(localStorage.getItem('carlosSpeechRate') || 0.90);
+let speechPitch = Number(localStorage.getItem('carlosSpeechPitch') || 0.72);
 
 function setState(state, text) {
   orbWrap.classList.toggle('listening', state === 'listening');
@@ -25,16 +32,29 @@ function addMessage(text, who) {
   }
   el.append(document.createTextNode(text)); messages.append(el); messages.scrollTop = messages.scrollHeight;
 }
-function loadVoices() { voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; }
+function loadVoices() {
+  voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  if (!voiceSelect) return;
+  const previous = selectedVoiceURI;
+  voiceSelect.innerHTML = '<option value="">En uygun Türkçe ses otomatik seçilsin</option>';
+  voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('tr')).forEach(v => {
+    const option = document.createElement('option'); option.value = v.voiceURI; option.textContent = `${v.name} (${v.lang})`; voiceSelect.append(option);
+  });
+  voiceSelect.value = previous;
+  rateRange.value = String(speechRate); pitchRange.value = String(speechPitch);
+  $('rateValue').textContent = `${speechRate.toFixed(2)}×`; $('pitchValue').textContent = speechPitch.toFixed(2);
+}
+function bestTurkishVoice() {
+  const tr = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('tr'));
+  return tr.find(v => v.voiceURI === selectedVoiceURI) || tr.find(v => /natural|neural|premium|enhanced| erkek|male/i.test(v.name)) || tr[0] || null;
+}
 if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
 function speak(text) {
   if (!voiceEnabled || !('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = 'tr-TR'; utterance.rate = 0.96; utterance.pitch = 0.88;
-  const trVoices = voices.filter(v => v.lang.toLowerCase().startsWith('tr'));
-  const maleHint = /male| erkek| tolga| yusuf| ahmet| cem| murat/i;
-  utterance.voice = trVoices.find(v => maleHint.test(v.name)) || trVoices[0] || null;
+  utterance.lang = 'tr-TR'; utterance.rate = speechRate; utterance.pitch = speechPitch;
+  utterance.voice = bestTurkishVoice();
   utterance.onstart = () => setState('speaking', 'Carlos konuşuyor...');
   utterance.onend = () => setState('idle', 'Seni dinlemeye hazırım.');
   utterance.onerror = () => setState('idle', 'Sesli yanıt kullanılamıyor.');
@@ -67,6 +87,11 @@ if (SpeechRecognition) {
   micBtn.disabled = true; micBtn.textContent = 'Mikrofon desteklenmiyor'; $('hint').textContent = 'Bu tarayıcı ses tanımayı desteklemiyor. Mesaj yazarak sohbet edebilirsin.';
 }
 micBtn.addEventListener('click', () => { if (!recognition) return; if (isListening) recognition.stop(); else { try { if ('speechSynthesis' in window) speechSynthesis.cancel(); recognition.start(); } catch (_) {} } });
+$('voiceSettingsBtn').addEventListener('click', () => { voiceSettings.hidden = !voiceSettings.hidden; if (!voiceSettings.hidden) loadVoices(); });
+voiceSelect.addEventListener('change', () => { selectedVoiceURI = voiceSelect.value; localStorage.setItem('carlosVoiceURI', selectedVoiceURI); });
+rateRange.addEventListener('input', () => { speechRate = Number(rateRange.value); $('rateValue').textContent = `${speechRate.toFixed(2)}×`; localStorage.setItem('carlosSpeechRate', String(speechRate)); });
+pitchRange.addEventListener('input', () => { speechPitch = Number(pitchRange.value); $('pitchValue').textContent = speechPitch.toFixed(2); localStorage.setItem('carlosSpeechPitch', String(speechPitch)); });
+$('testVoiceBtn').addEventListener('click', () => speak('Merhaba. Ben Carlos. Senin kişisel yapay zekâ asistanınım. Nasıl yardımcı olabilirim?'));
 voiceBtn.addEventListener('click', () => { voiceEnabled = !voiceEnabled; voiceBtn.classList.toggle('off', !voiceEnabled); voiceBtn.innerHTML = voiceEnabled ? '<span>🔊</span> Ses açık' : '<span>🔇</span> Ses kapalı'; if (!voiceEnabled && 'speechSynthesis' in window) speechSynthesis.cancel(); });
 $('clearBtn').addEventListener('click', () => { messages.innerHTML = ''; addMessage('Sohbeti temizledik. Sana nasıl yardımcı olabilirim?', 'assistant'); setState('idle','Seni dinlemeye hazırım.'); });
 fetch('/api/status').then(r=>r.json()).then(data=>{ const c=$('connection'); if(data.aiConfigured){c.classList.add('online');c.innerHTML='<i></i> AI bağlantısı hazır';}else{c.innerHTML='<i></i> API anahtarı bekleniyor'; $('hint').textContent='Yazılı ve sesli arayüz hazır. Gerçek AI yanıtları için Render ortamına GEMINI_API_KEY eklenmeli.';}}).catch(()=>{$('connection').innerHTML='<i></i> Sunucuya ulaşılamıyor';});
