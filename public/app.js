@@ -10,13 +10,18 @@ const voiceSettings = $('voiceSettings');
 const voiceSelect = $('voiceSelect');
 const rateRange = $('rateRange');
 const pitchRange = $('pitchRange');
+const characterSelect = $('characterSelect');
+const styleSelect = $('styleSelect');
 let voiceEnabled = true;
 let recognition = null;
 let isListening = false;
 let voices = [];
 let selectedVoiceURI = localStorage.getItem('carlosVoiceURI') || '';
+let character = localStorage.getItem('carlosCharacter') || 'male';
+let voiceStyle = localStorage.getItem('carlosVoiceStyle') || 'cinematic';
 let speechRate = Number(localStorage.getItem('carlosSpeechRate') || 0.90);
-let speechPitch = Number(localStorage.getItem('carlosSpeechPitch') || 0.72);
+let speechPitch = Number(localStorage.getItem('carlosSpeechPitch') || 0.85);
+const stylePresets = { cinematic:{rate:.90,pitch:.78}, natural:{rate:1,pitch:1}, professional:{rate:.94,pitch:.92}, friendly:{rate:1.04,pitch:1.08}, energetic:{rate:1.18,pitch:1.12}, calm:{rate:.82,pitch:.88} };
 
 function setState(state, text) {
   orbWrap.classList.toggle('listening', state === 'listening');
@@ -32,23 +37,44 @@ function addMessage(text, who) {
   }
   el.append(document.createTextNode(text)); messages.append(el); messages.scrollTop = messages.scrollHeight;
 }
+function voiceGenderScore(voice, wanted) {
+  const name = (voice.name || '').toLowerCase();
+  const female = /female|woman| kadın|kadin|zira|filiz|ada|female/i.test(name);
+  const male = /male|man| erkek|erkek|ahmet|mehmet|emel/i.test(name);
+  if (wanted === 'female') return female ? 3 : (male ? -2 : 0);
+  return male ? 3 : (female ? -2 : 0);
+}
 function loadVoices() {
   voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
   if (!voiceSelect) return;
-  const previous = selectedVoiceURI;
-  voiceSelect.innerHTML = '<option value="">En uygun Türkçe ses otomatik seçilsin</option>';
-  voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('tr')).forEach(v => {
-    const option = document.createElement('option'); option.value = v.voiceURI; option.textContent = `${v.name} (${v.lang})`; voiceSelect.append(option);
+  const tr = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('tr'));
+  const ranked = tr.slice().sort((a,b) => voiceGenderScore(b, character) - voiceGenderScore(a, character));
+  const options = ranked.slice(0, 5);
+  voiceSelect.innerHTML = '<option value="">Karaktere uygun ses otomatik seçilsin</option>';
+  options.forEach(v => {
+    const option = document.createElement('option'); option.value = v.voiceURI;
+    option.textContent = `${v.name} (${v.lang})`; voiceSelect.append(option);
   });
-  voiceSelect.value = previous;
+  if (options.some(v => v.voiceURI === selectedVoiceURI)) voiceSelect.value = selectedVoiceURI;
+  else { selectedVoiceURI = ''; voiceSelect.value = ''; }
+  characterSelect.value = character; styleSelect.value = voiceStyle;
   rateRange.value = String(speechRate); pitchRange.value = String(speechPitch);
   $('rateValue').textContent = `${speechRate.toFixed(2)}×`; $('pitchValue').textContent = speechPitch.toFixed(2);
 }
 function bestTurkishVoice() {
   const tr = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('tr'));
-  return tr.find(v => v.voiceURI === selectedVoiceURI) || tr.find(v => /natural|neural|premium|enhanced| erkek|male/i.test(v.name)) || tr[0] || null;
+  return tr.find(v => v.voiceURI === selectedVoiceURI) || tr.slice().sort((a,b) => voiceGenderScore(b, character) - voiceGenderScore(a, character))[0] || null;
+}
+function applyStyle(style) {
+  voiceStyle = style; localStorage.setItem('carlosVoiceStyle', style);
+  const preset = stylePresets[style] || stylePresets.cinematic;
+  speechRate = preset.rate; speechPitch = preset.pitch;
+  rateRange.value = String(speechRate); pitchRange.value = String(speechPitch);
+  $('rateValue').textContent = `${speechRate.toFixed(2)}×`; $('pitchValue').textContent = speechPitch.toFixed(2);
+  localStorage.setItem('carlosSpeechRate', String(speechRate)); localStorage.setItem('carlosSpeechPitch', String(speechPitch));
 }
 if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+else { characterSelect.value = character; styleSelect.value = voiceStyle; }
 function speak(text) {
   if (!voiceEnabled || !('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
@@ -89,9 +115,11 @@ if (SpeechRecognition) {
 micBtn.addEventListener('click', () => { if (!recognition) return; if (isListening) recognition.stop(); else { try { if ('speechSynthesis' in window) speechSynthesis.cancel(); recognition.start(); } catch (_) {} } });
 $('voiceSettingsBtn').addEventListener('click', () => { voiceSettings.hidden = !voiceSettings.hidden; if (!voiceSettings.hidden) loadVoices(); });
 voiceSelect.addEventListener('change', () => { selectedVoiceURI = voiceSelect.value; localStorage.setItem('carlosVoiceURI', selectedVoiceURI); });
+characterSelect.addEventListener('change', () => { character = characterSelect.value; localStorage.setItem('carlosCharacter', character); selectedVoiceURI = ''; localStorage.removeItem('carlosVoiceURI'); loadVoices(); });
+styleSelect.addEventListener('change', () => applyStyle(styleSelect.value));
 rateRange.addEventListener('input', () => { speechRate = Number(rateRange.value); $('rateValue').textContent = `${speechRate.toFixed(2)}×`; localStorage.setItem('carlosSpeechRate', String(speechRate)); });
 pitchRange.addEventListener('input', () => { speechPitch = Number(pitchRange.value); $('pitchValue').textContent = speechPitch.toFixed(2); localStorage.setItem('carlosSpeechPitch', String(speechPitch)); });
-$('testVoiceBtn').addEventListener('click', () => speak('Merhaba. Ben Carlos. Senin kişisel yapay zekâ asistanınım. Nasıl yardımcı olabilirim?'));
+$('testVoiceBtn').addEventListener('click', () => speak(character === 'female' ? 'Merhaba. Ben kişisel yapay zekâ asistanınım. Sana nasıl yardımcı olabilirim?' : 'Merhaba. Ben Carlos. Senin kişisel yapay zekâ asistanınım. Nasıl yardımcı olabilirim?'));
 voiceBtn.addEventListener('click', () => { voiceEnabled = !voiceEnabled; voiceBtn.classList.toggle('off', !voiceEnabled); voiceBtn.innerHTML = voiceEnabled ? '<span>🔊</span> Ses açık' : '<span>🔇</span> Ses kapalı'; if (!voiceEnabled && 'speechSynthesis' in window) speechSynthesis.cancel(); });
 $('clearBtn').addEventListener('click', () => { messages.innerHTML = ''; addMessage('Sohbeti temizledik. Sana nasıl yardımcı olabilirim?', 'assistant'); setState('idle','Seni dinlemeye hazırım.'); });
 fetch('/api/status').then(r=>r.json()).then(data=>{ const c=$('connection'); if(data.aiConfigured){c.classList.add('online');c.innerHTML='<i></i> AI bağlantısı hazır';}else{c.innerHTML='<i></i> API anahtarı bekleniyor'; $('hint').textContent='Yazılı ve sesli arayüz hazır. Gerçek AI yanıtları için Render ortamına GEMINI_API_KEY eklenmeli.';}}).catch(()=>{$('connection').innerHTML='<i></i> Sunucuya ulaşılamıyor';});
