@@ -23,6 +23,16 @@ let speechRate = Number(localStorage.getItem('carlosSpeechRate') || 0.90);
 let speechPitch = Number(localStorage.getItem('carlosSpeechPitch') || 0.85);
 const stylePresets = { cinematic:{rate:.90,pitch:.78}, natural:{rate:1,pitch:1}, professional:{rate:.94,pitch:.92}, friendly:{rate:1.04,pitch:1.08}, energetic:{rate:1.18,pitch:1.12}, calm:{rate:.82,pitch:.88} };
 
+function updateAvatar() {
+  const female = character === 'female';
+  const avatar = $('avatarImage');
+  avatar.src = female ? '/carlos-female.webp' : '/carlos-male.webp';
+  avatar.alt = female ? '3D çizgi film tarzında kadın yapay zekâ asistanı' : '3D çizgi film tarzında Carlos karakteri';
+  $('greeting').innerHTML = female ? 'Merhaba, ben <strong>Carla.</strong>' : 'Merhaba, ben <strong>Carlos.</strong>';
+  const label = female ? 'CARLA' : 'CARLOS';
+  document.querySelectorAll('.bubble-label').forEach(el => { if (el.textContent === 'CARLOS' || el.textContent === 'CARLA') el.textContent = label; });
+}
+
 function setState(state, text) {
   orbWrap.classList.toggle('listening', state === 'listening');
   orbWrap.classList.toggle('speaking', state === 'speaking');
@@ -75,6 +85,7 @@ function applyStyle(style) {
 }
 if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
 else { characterSelect.value = character; styleSelect.value = voiceStyle; }
+updateAvatar();
 function speak(text) {
   if (!voiceEnabled || !('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
@@ -115,11 +126,11 @@ if (SpeechRecognition) {
 micBtn.addEventListener('click', () => { if (!recognition) return; if (isListening) recognition.stop(); else { try { if ('speechSynthesis' in window) speechSynthesis.cancel(); recognition.start(); } catch (_) {} } });
 $('voiceSettingsBtn').addEventListener('click', () => { voiceSettings.hidden = !voiceSettings.hidden; if (!voiceSettings.hidden) loadVoices(); });
 voiceSelect.addEventListener('change', () => { selectedVoiceURI = voiceSelect.value; localStorage.setItem('carlosVoiceURI', selectedVoiceURI); });
-characterSelect.addEventListener('change', () => { character = characterSelect.value; localStorage.setItem('carlosCharacter', character); selectedVoiceURI = ''; localStorage.removeItem('carlosVoiceURI'); loadVoices(); });
+characterSelect.addEventListener('change', () => { character = characterSelect.value; localStorage.setItem('carlosCharacter', character); selectedVoiceURI = ''; localStorage.removeItem('carlosVoiceURI'); updateAvatar(); loadVoices(); });
 styleSelect.addEventListener('change', () => applyStyle(styleSelect.value));
 rateRange.addEventListener('input', () => { speechRate = Number(rateRange.value); $('rateValue').textContent = `${speechRate.toFixed(2)}×`; localStorage.setItem('carlosSpeechRate', String(speechRate)); });
 pitchRange.addEventListener('input', () => { speechPitch = Number(pitchRange.value); $('pitchValue').textContent = speechPitch.toFixed(2); localStorage.setItem('carlosSpeechPitch', String(speechPitch)); });
-$('testVoiceBtn').addEventListener('click', () => speak(character === 'female' ? 'Merhaba. Ben kişisel yapay zekâ asistanınım. Sana nasıl yardımcı olabilirim?' : 'Merhaba. Ben Carlos. Senin kişisel yapay zekâ asistanınım. Nasıl yardımcı olabilirim?'));
+$('testVoiceBtn').addEventListener('click', () => speak(character === 'female' ? 'Merhaba. Ben Carla. Senin kişisel yapay zekâ asistanınım. Sana nasıl yardımcı olabilirim?' : 'Merhaba. Ben Carlos. Senin kişisel yapay zekâ asistanınım. Nasıl yardımcı olabilirim?'));
 voiceBtn.addEventListener('click', () => { voiceEnabled = !voiceEnabled; voiceBtn.classList.toggle('off', !voiceEnabled); voiceBtn.innerHTML = voiceEnabled ? '<span>🔊</span> Ses açık' : '<span>🔇</span> Ses kapalı'; if (!voiceEnabled && 'speechSynthesis' in window) speechSynthesis.cancel(); });
 $('clearBtn').addEventListener('click', () => { messages.innerHTML = ''; addMessage('Sohbeti temizledik. Sana nasıl yardımcı olabilirim?', 'assistant'); setState('idle','Seni dinlemeye hazırım.'); });
 fetch('/api/status').then(r=>r.json()).then(data=>{ const c=$('connection'); if(data.aiConfigured){c.classList.add('online');c.innerHTML='<i></i> AI bağlantısı hazır';}else{c.innerHTML='<i></i> API anahtarı bekleniyor'; $('hint').textContent='Yazılı ve sesli arayüz hazır. Gerçek AI yanıtları için Render ortamına GEMINI_API_KEY eklenmeli.';}}).catch(()=>{$('connection').innerHTML='<i></i> Sunucuya ulaşılamıyor';});
