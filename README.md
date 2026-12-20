@@ -1,27 +1,18 @@
-# CARLOS AI — Gemini edition
+# CARLOS AI – Gemini + Ses Stüdyosu
 
-Turkish voice/chat assistant UI with a server-side Google Gemini API connection.
+## Özellikler
+- Google Gemini API üzerinden sohbet (API anahtarı sunucuda tutulur).
+- Tarayıcı/Android WebView SpeechSynthesis ile Türkçe sesli yanıt.
+- Erkek/kadın karakter tercihi; cihazın sağladığı Türkçe sesler arasından en fazla beş seçenek gösterilir.
+- Sinematik, doğal, profesyonel, samimi, enerjik ve sakin ses profilleri.
+- Konuşma hızı ve ses perdesi ayarları; tercihler cihazda saklanır.
 
-## Local setup
+## Önemli ses notu
+Sesler cihazın veya tarayıcının TTS motorundan gelir. Erkek/kadın sınıflandırması ses adındaki bilgilere göre en iyi çabayla yapılır; cihaz bu bilgiyi sağlamıyorsa gerçek ses cinsiyeti garanti edilemez. Farklı bir ses için cihazda ek Türkçe TTS sesleri kurulması gerekebilir. Perde ayarı gerçek bir ses klonlama veya yeni ses üretimi değildir.
 
-1. Install Node.js 20 or newer.
-2. Run `npm install`.
-3. Copy `.env.example` to `.env` and set `GEMINI_API_KEY` to a key created in Google AI Studio.
-4. Run `npm start`.
-5. Open `http://localhost:3000`.
+## Render ortam değişkenleri
+- `GEMINI_API_KEY`: Google AI Studio API anahtarı.
+- `GEMINI_MODEL`: İsteğe bağlı model adı; sunucudaki varsayılan kullanılabilir.
 
-## Render deployment
-
-This project is deployed as a Node Web Service. The repository root contains `package.json` and `server.js`, so leave **Root Directory** blank.
-
-- Build command: `npm install`
-- Start command: `npm start`
-- Environment variables:
-  - `GEMINI_API_KEY`: your secret Google AI Studio API key
-  - `GEMINI_MODEL`: optional; defaults to `gemini-3.5-flash-lite`
-
-After deployment, visit `/api/status`. It should return `ok: true`, `provider: "Google Gemini"`, and `aiConfigured: true`.
-
-Never put the API key in `public/app.js`, `public/index.html`, or a public GitHub commit.
-
-The Gemini API free tier has model-specific quotas and availability. Check the AI Studio usage and rate limits pages for the project connected to your key.
+## Güncelleme
+GitHub deposundaki mevcut dosyaları aynı konumlarda değiştirin. `server.js`, `package.json` ve `render.yaml` dosyalarını değiştirmek zorunlu değildir; bu güncelleme yalnızca `public/index.html`, `public/app.js`, `public/style.css` ve README içerir.
