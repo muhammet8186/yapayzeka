@@ -1,1 +1,46 @@
-
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#050914"><title>Carlos AI</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">C</span><div><b>CARLOS AI</b><small>KİŞİSEL ASİSTANIN</small></div></div>
+      <span id="connection" class="connection"><i></i> Kontrol ediliyor</span>
+    </header>
+    <section class="hero">
+      <div class="orb-wrap" id="orbWrap">
+        <div class="orb-glow"></div><div class="face" aria-label="Carlos dijital yüzü">
+          <div class="brow brow-left"></div><div class="brow brow-right"></div>
+          <div class="eyes"><span class="eye"><i></i></span><span class="eye"><i></i></span></div>
+          <div class="nose"></div><div class="mouth" id="mouth"></div>
+        </div>
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+      </div>
+      <div class="greeting">Merhaba, ben <strong>Carlos.</strong></div>
+      <p id="statusText" class="status">Seni dinlemeye hazırım.</p>
+      <div class="sound-bars" id="soundBars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    </section>
+    <section class="chat-area">
+      <div class="messages" id="messages" aria-live="polite">
+        <div class="bubble assistant"><span class="bubble-label">CARLOS</span>Merhaba! Ben Carlos. Bana yazarak veya mikrofon düğmesine basarak seslenebilirsin.</div>
+      </div>
+      <form id="chatForm" class="composer">
+        <input id="messageInput" autocomplete="off" placeholder="Carlos'a bir şey sor..." maxlength="4000" aria-label="Mesajınız">
+        <button class="send" type="submit" aria-label="Gönder">➤</button>
+      </form>
+      <div class="controls">
+        <button id="micBtn" class="mic-btn" type="button"><span>🎙</span> Konuş</button>
+        <button id="voiceBtn" class="voice-btn" type="button"><span>🔊</span> Ses açık</button>
+        <button id="clearBtn" class="clear-btn" type="button" aria-label="Sohbeti temizle">↺</button>
+      </div>
+      <p class="hint" id="hint">Sesli komut için mikrofon izni vermen gerekebilir.</p>
+    </section>
+    <footer>CARLOS AI <span>•</span> İlk sürüm 1.0</footer>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
